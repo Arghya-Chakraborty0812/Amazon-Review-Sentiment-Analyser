@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentiment Analyzer</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #0f172a; /* dark navy */
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #e5e7eb;
+  }
+
+  .card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 650px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .brand-icon {
+    width: 44px;
+    height: 44px;
+    background: #1f2937;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .brand h1 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #f9fafb;
+  }
+
+  .brand p {
+    font-size: 13px;
+    color: #9ca3af;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #9ca3af;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 140px;
+    padding: 14px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #f3f4f6;
+    background: #0b1220;
+    border: 1.5px solid #1f2937;
+    border-radius: 12px;
+    resize: vertical;
+    outline: none;
+    transition: 0.2s;
+  }
+
+  textarea:focus {
+    border-color: #6366f1;
+    background: #0f172a;
+  }
+
+  .char-count {
+    font-size: 12px;
+    color: #6b7280;
+    text-align: right;
+    margin-top: 6px;
+    margin-bottom: 16px;
+  }
+
+  button[type="submit"] {
+    width: 100%;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: #6366f1;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  button[type="submit"]:hover {
+    background: #4f46e5;
+  }
+
+  .result-box {
+    margin-top: 24px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #1f2937;
+  }
+
+  .result-header {
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0b1220;
+    border-bottom: 1px solid #1f2937;
+  }
+
+  .result-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #9ca3af;
+    text-transform: uppercase;
+  }
+
+  .badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .badge.positive {
+    background: rgba(34,197,94,0.15);
+    color: #22c55e;
+  }
+
+  .badge.negative {
+    background: rgba(239,68,68,0.15);
+    color: #ef4444;
+  }
+
+  .badge.neutral {
+    background: rgba(156,163,175,0.15);
+    color: #9ca3af;
+  }
+
+  .result-body {
+    padding: 16px 18px;
+    font-size: 14px;
+    color: #d1d5db;
+    line-height: 1.6;
+    background: #111827;
+  }
+
+  @media (max-width: 600px) {
+    .card {
+      padding: 20px;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="brand">
+    <div class="brand-icon">💬</div>
+    <div>
+      <h1>Review Sentiment</h1>
+      <p>Analyze the tone of any product review</p>
+    </div>
+  </div>
+
+  <form method="POST">
+    <label for="review">Your review</label>
+
+    <textarea
+      id="review"
+      name="review"
+      placeholder="Paste or type a product review here…"
+      oninput="document.getElementById('cc').textContent=this.value.length+' characters'"
+    >{{ request.form.get('review', '') }}</textarea>
+
+    <div class="char-count" id="cc">0 characters</div>
+
+    <button type="submit">Analyze sentiment</button>
+  </form>
+
+  {% if result %}
+  <div class="result-box">
+
+    <div class="result-header">
+      <span class="result-label">Result</span>
+
+      <span class="badge {{ result | lower }}">
+        {% if result == 'Positive' %}😊
+        {% elif result == 'Negative' %}😞
+        {% else %}😐
+        {% endif %}
+        {{ result }}
+      </span>
+    </div>
+
+    <div class="result-body">
+      {% if result == 'Positive' %}
+        This review shows a <strong>positive</strong> sentiment.
+      {% elif result == 'Negative' %}
+        This review shows a <strong>negative</strong> sentiment.
+      {% else %}
+        This review is <strong>neutral</strong>.
+      {% endif %}
+    </div>
+
+  </div>
+  {% endif %}
+
+</div>
+
+</body>
+</html>
